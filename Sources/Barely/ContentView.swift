@@ -8,7 +8,6 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MenuBarPreview(count: isHidden ? 0 : controllers.count)
             Toggle(isOn: Binding(get: { isHidden }, set: setHidden)) {
                 Text("Hide the indicator")
                     .font(.system(size: 17, weight: .semibold))
@@ -16,7 +15,8 @@ struct ContentView: View {
             }
             .toggleStyle(.switch)
             .controlSize(.large)
-            .padding(.vertical, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 18)
             if !controllers.isEmpty {
                 Text("Controlling your Mac")
                     .font(.system(size: 12, weight: .medium))
@@ -94,45 +94,5 @@ private struct ControllerList: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(height: min(CGFloat(controllers.count), 6.5) * 46)
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 14))
-    }
-}
-
-/// The right end of the menu bar, as it looks with the switch in its current position.
-private struct MenuBarPreview: View {
-    let count: Int
-
-    var body: some View {
-        HStack(spacing: 13) {
-            if count > 0 {
-                HStack(spacing: 8) {
-                    Image(systemName: "square.3.layers.3d.top.filled").foregroundStyle(.blue)
-                    Text(count, format: .number).fontWeight(.semibold)
-                }
-                .padding(.horizontal, 10)
-                .frame(height: 23)
-                .background(.black, in: .capsule)
-                .transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
-            }
-            Image(systemName: "wifi")
-            Image(systemName: "battery.100percent")
-            Image(systemName: "switch.2")
-            TimelineView(.everyMinute) { context in
-                HStack(spacing: 8) {
-                    Text(context.date, format: .dateTime.weekday().month().day())
-                    Text(context.date, format: .dateTime.hour().minute())
-                }
-            }
-        }
-        .font(.system(size: 13, weight: .medium))
-        .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .frame(height: 29)
-        .background(.black.opacity(0.38))
-        .frame(height: 74, alignment: .top)
-        .background(LinearGradient(colors: [Color(red: 0.06, green: 0.14, blue: 0.29), Color(red: 0.23, green: 0.31, blue: 0.53)],
-                                   startPoint: .top, endPoint: .bottom))
-        .clipShape(.rect(cornerRadius: 12))
-        .accessibilityHidden(true)
     }
 }
