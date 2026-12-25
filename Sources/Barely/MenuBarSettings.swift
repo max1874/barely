@@ -73,11 +73,18 @@ enum MenuBarSettings {
         let current = try denied()
         guard hide != current.contains(indicator) else { return }
         let list = current.filter { $0 != indicator } + (hide ? [indicator] : [])
-        CFPreferencesSetValue(key, list.isEmpty ? nil : list as CFArray, domain,
-                              kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-        guard try denied() == list else { throw Failure.notSaved }
+        set(list)
+        guard (try? denied()) == list else {
+            set(current) // Or a refused change would still be read back as if it were saved.
+            throw Failure.notSaved
+        }
         // The menu bar shows the indicator again by itself, but only drops one it has drawn when it restarts.
         if hide { try restartMenuBar() }
+    }
+
+    private static func set(_ list: [String]) {
+        CFPreferencesSetValue(key, list.isEmpty ? nil : list as CFArray, domain,
+                              kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
     }
 
     /// CFPreferences reports a refused read as an unset key. Taking that for an empty list would drop
