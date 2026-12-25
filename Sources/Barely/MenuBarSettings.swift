@@ -1,0 +1,119 @@
+import AppKit
+
+/// The menu bar's own list of apps whose Live Activities it does not draw.
+///
+/// The System & App Protection Override indicator is a Live Activity owned by one system agent. When
+/// the menu bar leaves it out, that agent still believes it is on screen, so macOS never adds the
+/// fallback icon that appears when the Live Activity is turned off in System Settings.
+@MainActor
+enum MenuBarSettings {
+    enum Failure: LocalizedError {
+        case notSaved, notRestarted
+
+        var errorDescription: String? {
+            switch self {
+            case .notSaved: String(localized: "macOS did not save the change.")
+            case .notRestarted: String(localized: "The menu bar did not restart. Log out and back in to finish.")
+            }
+        }
+    }
+
+    private static let folder = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Group Containers/com.apple.MenuBar/Library/Preferences", isDirectory: true)
+    private static let domain = folder.appendingPathComponent("com.apple.MenuBar").path as CFString
+    private static let key = "MenuBarDeniedLiveActivityBundleIDs" as CFString
+    private static let indicator = "com.apple.accessibility.AXVisualSupportAgent"
+    private static let bookmarkKey = "menuBarSettingsBookmark"
+
+    // MARK: Access
+
+    /// Reapplies the access given on an earlier launch, without ever prompting.
+    static func restoreAccess() -> Bool {
+        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return false }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, bookmarkDataIsStale: &stale),
+              url.startAccessingSecurityScopedResource(), isReadable else { return false }
+        if stale { remember(url) }
+        return true
+    }
+
+    /// Choosing the folder in an Open panel gives access to it alone, so Full Disk Access is not needed.
+    static func requestAccess() -> Bool {
+        let chooser = OnlyFolder(folder)
+        let panel = NSOpenPanel()
+        panel.delegate = chooser
+        panel.directoryURL = folder
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.showsHiddenFiles = true
+        panel.prompt = String(localized: "Allow")
+        panel.message = String(localized: "macOS protects the menu bar’s settings. Click Allow to give Barely this one folder.")
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
+        _ = url.startAccessingSecurityScopedResource()
+        guard isReadable else { return false }
+        remember(url)
+        return true
+    }
+
+    /// CFPreferences reports a refused read as an unset key, so access is checked on the file system.
+    private static var isReadable: Bool {
+        (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) != nil
+    }
+
+    private static func remember(_ url: URL) {
+        let bookmark = try? url.bookmarkData(options: .withSecurityScope)
+        UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
+    }
+
+    // MARK: The list
+
+    static var hidesIndicator: Bool { denied.contains(indicator) }
+
+    static func setHidesIndicator(_ hide: Bool) throws {
+        guard hide != hidesIndicator else { return }
+        let list = denied.filter { $0 != indicator } + (hide ? [indicator] : [])
+        CFPreferencesSetValue(key, list.isEmpty ? nil : list as CFArray, domain,
+                              kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        guard hidesIndicator == hide else { throw Failure.notSaved }
+        // The menu bar shows the indicator again by itself, but only drops one it has drawn when it restarts.
+        if hide { try restartMenuBar() }
+    }
+
+    private static var denied: [String] {
+        CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        return CFPreferencesCopyValue(key, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
+    }
+
+    /// launchd starts it again at once; open apps are not affected.
+    private static func restartMenuBar() throws {
+        let executable = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
+        var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
+        let count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+        let stopped = pids.prefix(Int(max(count, 0))).filter { pid in
+            var path = [UInt8](repeating: 0, count: Int(MAXPATHLEN))
+            let length = proc_pidpath(pid, &path, UInt32(path.count))
+            // Another logged-in user's menu bar refuses the signal and is left alone.
+            return length > 0 && String(decoding: path.prefix(Int(length)), as: UTF8.self) == executable
+                && kill(pid, SIGTERM) == 0
+        }
+        guard !stopped.isEmpty else { throw Failure.notRestarted }
+    }
+}
+
+/// Leaves only the menu bar's settings folder selectable.
+private final class OnlyFolder: NSObject, NSOpenSavePanelDelegate {
+    private let path: String
+
+    init(_ folder: URL) { path = folder.standardizedFileURL.path }
+
+    func panel(_ sender: Any, shouldEnable url: URL) -> Bool {
+        url.standardizedFileURL.path == path
+    }
+
+    func panel(_ sender: Any, validate url: URL) throws {
+        guard url.standardizedFileURL.path != path else { return }
+        throw CocoaError(.fileReadNoPermission, userInfo: [
+            NSLocalizedDescriptionKey: String(localized: "Choose the “Preferences” folder Barely opened."),
+        ])
+    }
+}
