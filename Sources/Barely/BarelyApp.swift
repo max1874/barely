@@ -13,7 +13,15 @@ struct BarelyApp: App {
     }
 }
 
-/// Nothing has to keep running once the switch is set.
 private final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// macOS does not bring an app without a Dock icon to the front by itself.
+    func applicationDidFinishLaunching(_: Notification) { NSApp.activate() }
+
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+        app.activate()
+        return true
+    }
+
+    /// Nothing has to keep running once the switch is set.
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
 }

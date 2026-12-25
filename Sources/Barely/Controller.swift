@@ -39,7 +39,10 @@ struct Controller: Identifiable, Equatable {
             }
             found[source.identityKey] = app
         }
-        return found.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return found.values.sorted {
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
     }
 
     private struct State: Decodable {

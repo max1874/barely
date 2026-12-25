@@ -61,7 +61,7 @@ enum MenuBarSettings {
     }
 
     private static func remember(_ url: URL) {
-        let bookmark = try? url.bookmarkData(options: .withSecurityScope)
+        guard let bookmark = try? url.bookmarkData(options: .withSecurityScope) else { return }
         UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
     }
 
@@ -107,18 +107,18 @@ enum MenuBarSettings {
     }
 }
 
-/// Leaves only the menu bar's settings folder selectable.
+/// Accepts only the menu bar's settings folder. The folders above it stay open to find the way back.
 private final class OnlyFolder: NSObject, NSOpenSavePanelDelegate {
     private let path: String
 
-    init(_ folder: URL) { path = folder.standardizedFileURL.path }
+    init(_ folder: URL) { path = folder.resolvingSymlinksInPath().path }
 
     func panel(_ sender: Any, shouldEnable url: URL) -> Bool {
-        url.standardizedFileURL.path == path
+        (path + "/").hasPrefix(url.resolvingSymlinksInPath().path + "/")
     }
 
     func panel(_ sender: Any, validate url: URL) throws {
-        guard url.standardizedFileURL.path != path else { return }
+        guard url.resolvingSymlinksInPath().path != path else { return }
         throw CocoaError(.fileReadNoPermission, userInfo: [
             NSLocalizedDescriptionKey: String(localized: "Choose the “Preferences” folder Barely opened."),
         ])
