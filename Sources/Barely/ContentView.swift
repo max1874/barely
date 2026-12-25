@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var hasAccess = false
-    @State private var isHidden = false
+    /// The last known state, so the switch is right even before the folder can be read again.
+    @AppStorage("hidesIndicator") private var isHidden = false
     @State private var controllers: [Controller] = []
     @State private var failure: MenuBarSettings.Failure?
 
@@ -21,6 +22,15 @@ struct ContentView: View {
                     .padding(.top, 20)
                     .padding(.bottom, 7)
                 ControllerList(controllers: controllers)
+                if isHidden, !silenced.isEmpty {
+                    Link(destination: Self.liveActivitySettings) {
+                        Text("Turn Live Activity back on for \(silenced), or macOS shows another icon.")
+                            .font(.system(size: 12))
+                            .multilineTextAlignment(.leading)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.top, 12)
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -38,9 +48,16 @@ struct ContentView: View {
         }
     }
 
+    private static let liveActivitySettings =
+        URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")!
+
+    private var silenced: String {
+        controllers.filter(\.liveActivityIsOff).map(\.name).formatted(.list(type: .and))
+    }
+
     private func refresh() {
         controllers = Controller.current()
-        if hasAccess { isHidden = MenuBarSettings.hidesIndicator }
+        if hasAccess, let hides = try? MenuBarSettings.hidesIndicator() { isHidden = hides }
     }
 
     private func setHidden(_ hide: Bool) {

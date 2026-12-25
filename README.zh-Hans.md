@@ -29,6 +29,8 @@
 2. 打开它，把开关打开。
 3. 第一次会请你选择菜单栏的设置文件夹，已经帮你定位好，点「允许」。
 
+如果你之前在系统设置里关掉过某些 App 的「实时活动」，请先重新打开。关着的时候 macOS 会显示另一个图标，那个图标 Barely 不负责隐藏。
+
 关掉窗口，Barely 就彻底退出：没有 Dock 图标，没有菜单栏图标，没有登录项，也没有后台进程。设置会一直生效。
 
 需要 macOS 27.3 或更高版本。已用 Developer ID 签名，并经过 Apple 公证。
@@ -51,7 +53,7 @@
 
 菜单栏自己还有一份「不显示哪些实时活动」的名单：`~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist` 里的 `MenuBarDeniedLiveActivityBundleIDs`。Barely 把这个进程加进名单。实时活动本身还开着，系统就不会去补图标，也就不需要在后台一直盯着、反复隐藏。
 
-这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试。
+这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试，包括锁屏和屏幕睡眠。重启还没有测过；如果重启后指示器又出现了，请[提一个 issue](https://github.com/max1874/barely/issues)。
 
 ## 构建
 

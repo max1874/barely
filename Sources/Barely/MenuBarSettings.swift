@@ -8,10 +8,11 @@ import AppKit
 @MainActor
 enum MenuBarSettings {
     enum Failure: LocalizedError {
-        case notSaved, notRestarted
+        case notRead, notSaved, notRestarted
 
         var errorDescription: String? {
             switch self {
+            case .notRead: String(localized: "Barely could not read the menu bar’s settings.")
             case .notSaved: String(localized: "macOS did not save the change.")
             case .notRestarted: String(localized: "The menu bar did not restart. Log out and back in to finish.")
             }
@@ -55,7 +56,6 @@ enum MenuBarSettings {
         return true
     }
 
-    /// CFPreferences reports a refused read as an unset key, so access is checked on the file system.
     private static var isReadable: Bool {
         (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) != nil
     }
@@ -67,21 +67,28 @@ enum MenuBarSettings {
 
     // MARK: The list
 
-    static var hidesIndicator: Bool { denied.contains(indicator) }
+    static func hidesIndicator() throws -> Bool { try denied().contains(indicator) }
 
     static func setHidesIndicator(_ hide: Bool) throws {
-        guard hide != hidesIndicator else { return }
-        let list = denied.filter { $0 != indicator } + (hide ? [indicator] : [])
+        let current = try denied()
+        guard hide != current.contains(indicator) else { return }
+        let list = current.filter { $0 != indicator } + (hide ? [indicator] : [])
         CFPreferencesSetValue(key, list.isEmpty ? nil : list as CFArray, domain,
                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-        guard hidesIndicator == hide else { throw Failure.notSaved }
+        guard try denied() == list else { throw Failure.notSaved }
         // The menu bar shows the indicator again by itself, but only drops one it has drawn when it restarts.
         if hide { try restartMenuBar() }
     }
 
-    private static var denied: [String] {
-        CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-        return CFPreferencesCopyValue(key, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
+    /// CFPreferences reports a refused read as an unset key. Taking that for an empty list would drop
+    /// the entries other apps have there, so anything but a clean read is an error.
+    private static func denied() throws -> [String] {
+        guard isReadable, CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        else { throw Failure.notRead }
+        guard let value = CFPreferencesCopyValue(key, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        else { return [] }
+        guard let list = value as? [String] else { throw Failure.notRead }
+        return list
     }
 
     /// launchd starts it again at once; open apps are not affected.

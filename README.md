@@ -29,6 +29,8 @@ Turning off its Live Activity in System Settings puts a second menu bar icon in 
 2. Open it and turn the switch on.
 3. The first time, macOS asks for the menu bar's settings folder, already selected. Click **Allow**.
 
+If you have already turned off Live Activity for some apps in System Settings, turn it back on for them. While it is off, macOS shows the second icon, which Barely does not hide.
+
 Close the window and Barely is gone: no Dock icon, no menu bar icon, no login item, no background process. The setting stays.
 
 Requires macOS 27.3 or later. Signed with Developer ID and notarized by Apple.
@@ -51,7 +53,7 @@ The pill is a Live Activity owned by a system agent, `com.apple.accessibility.AX
 
 The menu bar also keeps its own list of Live Activities it does not draw, `MenuBarDeniedLiveActivityBundleIDs` in `~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist`. Barely adds the agent to that list. The Live Activity stays on, so the agent has nothing to replace, and there is nothing to watch for or to hide again.
 
-The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1.
+The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1, including locking the Mac and letting its display sleep. Not yet tested across a restart; if the indicator comes back after one, please [open an issue](https://github.com/max1874/barely/issues).
 
 ## Build
 
