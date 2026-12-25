@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+The app icon: a pill that is sharp at its lit end and goes out of focus until nothing is left.
+Draw it at 1024 × 1024 with
+  chrome --headless=new --use-angle=metal --hide-scrollbars --force-device-scale-factor=1 --window-size=1024,1024 --screenshot=Resources/AppIcon.icon/Assets/icon.png design/icon.html
+-->
+<style>body { margin: 0 } canvas { position: fixed; inset: 0 }</style>
+<canvas width="1024" height="1024"></canvas>
+<script type="module">
+const VERTEX = `#version 300 es
+void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0, 1); }`;
+const FRAGMENT = `#version 300 es
+precision highp float;
+out vec4 color;
+const vec2 FAR = vec2(-.60, -.22), NEAR = vec2(.40, .20); // the ends of the pill's axis
+const float RADIUS = .335;
+
+vec3 rgb(int hex) { return vec3(hex >> 16, hex >> 8 & 255, hex & 255) / 255.; }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+vec3 light(float distance) {
+  vec3 c = mix(rgb(0xf2fdff), rgb(0x86e3ff), smoothstep(0., .22, distance));
+  c = mix(c, rgb(0x2f8cff), smoothstep(.14, .52, distance));
+  c = mix(c, rgb(0x3a45f0), smoothstep(.44, .82, distance));
+  return mix(c, rgb(0x6a3df0), smoothstep(.74, 1.1, distance));
+}
+vec3 icon(vec2 p) {
+  vec3 ground = mix(rgb(0x161d38), rgb(0x090b15), smoothstep(0., 1.7, length(p - vec2(.35, .2))));
+  vec2 axis = NEAR - FAR;
+  float along = dot(p - FAR, axis) / dot(axis, axis);
+  float edge = length(p - FAR - axis * clamp(along, 0., 1.)) - RADIUS;
+  float away = clamp(1. - along, -.4, 1.6);
+  float blur = .0022 + .30 * pow(max(away + .02, 0.), 1.9);
+  float cover = (1. - .62 * smoothstep(.25, 1.35, away)) / (1. + exp(1.702 * edge / blur));
+  return mix(ground, light(length((p - vec2(.52, .06)) * vec2(1., 1.05)) / 1.32), cover);
+}
+void main() {
+  vec2 pixel = floor(gl_FragCoord.xy);
+  vec3 sum = vec3(0);
+  for (float i = 0.; i < 16.; i++) {
+    vec2 jitter = fract(i * vec2(.7548, .5698) + .5);
+    sum += icon((pixel + jitter) / 512. - 1.) + (hash(pixel + i) - .5) / 128.; // a little noise against banding
+  }
+  color = vec4(sum / 16., 1);
+}`;
+const gl = document.querySelector("canvas").getContext("webgl2", { preserveDrawingBuffer: true });
+const program = gl.createProgram();
+for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  gl.attachShader(program, shader);
+}
+gl.linkProgram(program);
+gl.useProgram(program);
+gl.drawArrays(gl.TRIANGLES, 0, 3);
+</script>

@@ -12,5 +12,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp .build/release/Barely "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
 cp -R Resources/en.lproj Resources/zh-Hans.lproj "$app/Contents/Resources/"
+xcrun actool Resources/AppIcon.icon --compile "$PWD/$app/Contents/Resources" --platform macosx \
+    --minimum-deployment-target 27.3 --app-icon AppIcon --output-partial-info-plist /dev/null >/dev/null
 codesign --force --options runtime --sign "${identity:--}" "$app"
 echo "$app"
