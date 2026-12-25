@@ -4,7 +4,7 @@
 
 <h1 align="center">Barely</h1>
 
-<p align="center">隐藏 macOS 27.3 菜单栏里的<b>系统与 App 保护覆盖</b>（System &amp; App Protection Override）指示器。<br>一个开关，后台什么都不留。</p>
+<p align="center">隐藏 macOS 27.3 菜单栏里的<b>系统与App保护覆盖</b>（System &amp; App Protection Override）指示器。<br>一个开关，后台什么都不留。</p>
 
 <p align="center"><a href="https://github.com/max1874/barely/releases/latest"><b>下载 macOS 版</b></a></p>
 
@@ -17,7 +17,7 @@
 
 ## 隐藏的是什么
 
-从 macOS 27.3 起，只要有拿到 System & App Protection Override 权限（以前叫「辅助功能」）的 App 在运行，比如 Raycast、Mac Mouse Fix、窗口管理和文本扩展工具，菜单栏就会一直挂着一个带蓝色图标和数字的胶囊。
+从 macOS 27.3 起，只要有拿到「系统与App保护覆盖」权限（以前叫「辅助功能」）的 App 在运行，比如 Raycast、Mac Mouse Fix、窗口管理和文本扩展工具，菜单栏就会一直挂着一个带蓝色图标和数字的胶囊。
 
 <img src="docs/indicator.png" alt="System &amp; App Protection Override 指示器：黑色胶囊，里面是蓝色图标和数字 2" width="58">
 
@@ -35,7 +35,7 @@
 
 ## 常见问题
 
-**安全吗？** Barely 只在菜单栏自己的一项设置里加一条记录。系统完整性保护（SIP）保持开启，不改任何 App 的权限，也从不联网。它不需要「完全磁盘访问权限」，也不需要 System & App Protection Override。
+**安全吗？** Barely 只在菜单栏自己的一项设置里加一条记录。系统完整性保护（SIP）保持开启，不改任何 App 的权限，也从不联网。它不需要「完全磁盘访问权限」，也不需要「系统与App保护覆盖」。
 
 **对哪些 App 有效？** 全部，包括以后新装的。这个指示器本来是提醒你有 App 能控制你的 Mac；隐藏以后，打开 Barely 就能看到是哪些 App。
 
