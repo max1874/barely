@@ -1,28 +1,66 @@
-# Barely
+<p align="right">English · <a href="README.zh-Hans.md">简体中文</a></p>
 
-Hide the System & App Protection Override indicator that macOS 27.3 adds to the menu bar: the blue pill with a number that stays there while apps such as Raycast or Mac Mouse Fix are running.
+<p align="center"><img src="docs/icon.png" alt="Barely app icon" width="112"></p>
 
-One switch. Nothing keeps running in the background.
+<h1 align="center">Barely</h1>
+
+<p align="center">Hide the <b>System &amp; App Protection Override</b> indicator in the macOS 27.3 menu bar.<br>One switch. Nothing keeps running.</p>
+
+<p align="center"><a href="https://github.com/max1874/barely/releases/latest"><b>Download for macOS</b></a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/window-dark.png">
+    <img src="docs/window-light.png" alt="Barely's window: the switch that hides the indicator, and the apps that are controlling this Mac" width="552">
+  </picture>
+</p>
+
+## What it hides
+
+Since macOS 27.3, a pill with a blue icon and a number stays in the menu bar while apps with System & App Protection Override (called Accessibility before) are running: Raycast, Mac Mouse Fix, window managers, text expanders.
+
+<img src="docs/indicator.png" alt="The System &amp; App Protection Override indicator: a black pill with a blue icon and the number 2" width="58">
+
+Turning off its Live Activity in System Settings puts a second menu bar icon in its place. Barely hides the pill without that icon appearing.
+
+## Install
+
+1. Download the DMG from [Releases](https://github.com/max1874/barely/releases/latest) and drag Barely to Applications.
+2. Open it and turn the switch on.
+3. The first time, macOS asks for the menu bar's settings folder, already selected. Click **Allow**.
+
+Close the window and Barely is gone: no Dock icon, no menu bar icon, no login item, no background process. The setting stays.
+
+Requires macOS 27.3 or later. Signed with Developer ID and notarized by Apple.
+
+## Questions
+
+**Is it safe?** Barely adds one entry to one of the menu bar's own settings. System Integrity Protection stays on, no app permission changes, and Barely never goes online. It needs neither Full Disk Access nor System & App Protection Override.
+
+**Which apps does it cover?** All of them, including apps you install later. The indicator is there to tell you that something can control your Mac; with it hidden, open Barely to see which apps are doing so.
+
+**Does it hide the microphone, camera or screen recording indicators?** No.
+
+**Why does the menu bar blink when I turn it on?** The menu bar only drops a pill it has already drawn when it restarts, which takes a second or two. Open apps are not affected.
+
+**How do I get the indicator back?** Turn the switch off. Do this before deleting Barely, or the indicator stays hidden.
 
 ## How it works
 
-The indicator is a Live Activity that belongs to a system agent. Turning it off in System Settings makes macOS put a second icon in its place. Barely adds the agent to the menu bar's own list of Live Activities it does not draw (`MenuBarDeniedLiveActivityBundleIDs`), so macOS has nothing to replace.
+The pill is a Live Activity owned by a system agent, `com.apple.accessibility.AXVisualSupportAgent`. When its Live Activity is turned off, the agent adds a menu bar icon instead.
 
-- The first time, you choose the menu bar's settings folder in an Open panel. That gives Barely access to that folder only.
-- Turning the switch on restarts the menu bar, which takes a second or two. Open apps are not affected.
-- The whole indicator is hidden, including for apps you install later. Open Barely to see which apps are controlling your Mac.
-- App permissions do not change.
+The menu bar also keeps its own list of Live Activities it does not draw, `MenuBarDeniedLiveActivityBundleIDs` in `~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist`. Barely adds the agent to that list. The Live Activity stays on, so the agent has nothing to replace, and there is nothing to watch for or to hide again.
 
-Turn the switch off before deleting Barely, or the indicator stays hidden.
+The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1.
 
 ## Build
 
-Requires macOS 27.3 and Xcode 27.3.
+Requires Xcode 27.3.
 
 ```sh
-make app
+make app   # build/Barely.app
 ```
 
 ## License
 
-MIT
+[MIT](LICENSE)

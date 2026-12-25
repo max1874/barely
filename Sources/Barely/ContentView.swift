@@ -9,35 +9,24 @@ struct ContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Toggle(isOn: Binding(get: { isHidden }, set: setHidden)) {
-                Text("Hide the indicator")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Hide the indicator").font(.system(size: 15, weight: .semibold))
             }
-            .toggleStyle(.switch)
-            .controlSize(.large)
-            .padding(.top, 4)
-            .padding(.bottom, 18)
+            .toggleStyle(FadingSwitch())
+            .padding(.horizontal, 14)
             if !controllers.isEmpty {
                 Text("Controlling your Mac")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .padding(.leading, 2)
+                    .padding(.leading, 14)
+                    .padding(.top, 20)
                     .padding(.bottom, 7)
                 ControllerList(controllers: controllers)
-            }
-            if isHidden {
-                Text("New apps will not appear in the menu bar either.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 2)
-                    .padding(.top, controllers.isEmpty ? 0 : 11)
             }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
-        .padding(.bottom, 18)
+        .padding(.bottom, 20)
         .frame(width: 440)
-        .animation(.smooth(duration: 0.3), value: isHidden)
         .animation(.smooth(duration: 0.3), value: controllers)
         .alert(isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }), error: failure) {}
         .task {

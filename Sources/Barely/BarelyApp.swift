@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Runs without a Dock icon (`LSUIElement`), so nothing is left there after the window closes, not even
+/// among the Dock's recent apps.
 @main
 struct BarelyApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
@@ -8,11 +10,6 @@ struct BarelyApp: App {
         Window("Barely", id: "main") { ContentView() }
             .windowStyle(.hiddenTitleBar)
             .windowResizability(.contentSize)
-            .commands {
-                CommandGroup(replacing: .help) {
-                    Link("Barely on GitHub", destination: URL(string: "https://github.com/max1874/barely")!)
-                }
-            }
     }
 }
 
