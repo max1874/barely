@@ -14,8 +14,8 @@ struct BarelyApp: App {
 }
 
 private final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// macOS does not bring an app without a Dock icon to the front by itself.
-    func applicationDidFinishLaunching(_: Notification) { NSApp.activate() }
+    /// macOS opens an app without a Dock icon behind the others, and turns down a plain `activate()` there.
+    func applicationDidFinishLaunching(_: Notification) { NSApp.activate(ignoringOtherApps: true) }
 
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows _: Bool) -> Bool {
         app.activate()
