@@ -35,6 +35,12 @@ Close the window and Barely is gone: no Dock icon, no menu bar icon, no login it
 
 Requires macOS 27.3 or later. Signed with Developer ID and notarized by Apple.
 
+## Uninstall
+
+**Turn the switch off first**, then move Barely to the Trash.
+
+Barely does not run in the background, not even to notice that it is being deleted. So it cannot undo the setting for you, and the indicator would stay hidden. Already deleted it? Download Barely again, turn the switch off, and delete it.
+
 ## Questions
 
 **Is it safe?** Barely adds one entry to one of the menu bar's own settings. System Integrity Protection stays on, no app permission changes, and Barely never goes online. It needs neither Full Disk Access nor System & App Protection Override.
@@ -45,7 +51,7 @@ Requires macOS 27.3 or later. Signed with Developer ID and notarized by Apple.
 
 **Why does the menu bar blink when I turn it on?** The menu bar only drops a pill it has already drawn when it restarts, which takes a second or two. Open apps are not affected.
 
-**How do I get the indicator back?** Turn the switch off. Do this before deleting Barely, or the indicator stays hidden.
+**How do I get the indicator back?** Turn the switch off.
 
 ## How it works
 
