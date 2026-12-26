@@ -98,19 +98,28 @@ enum MenuBarSettings {
         return list
     }
 
-    /// launchd starts it again at once; open apps are not affected.
+    /// launchd starts both again at once; open apps are not affected.
+    ///
+    /// Control Center draws the volume and brightness sliders through the menu bar. If one is on screen
+    /// when the menu bar goes, Control Center keeps the dead connection: its icon stays a speaker and
+    /// the volume keys show no slider until it restarts too.
     private static func restartMenuBar() throws {
-        let executable = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
+        guard stop("MenuBarAgent") else { throw Failure.notRestarted }
+        _ = stop("ControlCenter")
+    }
+
+    private static func stop(_ name: String) -> Bool {
+        let executable = "/System/Library/CoreServices/\(name).app/Contents/MacOS/\(name)"
         var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
         let count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
         let stopped = pids.prefix(Int(max(count, 0))).filter { pid in
             var path = [UInt8](repeating: 0, count: Int(MAXPATHLEN))
             let length = proc_pidpath(pid, &path, UInt32(path.count))
-            // Another logged-in user's menu bar refuses the signal and is left alone.
+            // Another logged-in user's process refuses the signal and is left alone.
             return length > 0 && String(decoding: path.prefix(Int(length)), as: UTF8.self) == executable
                 && kill(pid, SIGTERM) == 0
         }
-        guard !stopped.isEmpty else { throw Failure.notRestarted }
+        return !stopped.isEmpty
     }
 }
 
