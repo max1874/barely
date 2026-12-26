@@ -14,8 +14,12 @@ struct BarelyApp: App {
 }
 
 private final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// macOS opens an app without a Dock icon behind the others, and turns down a plain `activate()` there.
-    func applicationDidFinishLaunching(_: Notification) { NSApp.activate(ignoringOtherApps: true) }
+    /// macOS opens an app without a Dock icon behind the others and may not let it become active, so its
+    /// window is ordered to the front too.
+    func applicationDidFinishLaunching(_: Notification) {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.windows.first?.orderFrontRegardless()
+    }
 
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows _: Bool) -> Bool {
         app.activate()
