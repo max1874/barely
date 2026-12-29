@@ -4,9 +4,11 @@
 
 <h1 align="center">Barely</h1>
 
-<p align="center">隐藏 macOS 27.3 菜单栏里的<b>系统与App保护覆盖</b>（System &amp; App Protection Override）指示器。<br>一个开关，后台什么都不留。</p>
+<p align="center">隐藏 macOS 27.3 菜单栏里的蓝色胶囊：<b>系统与App保护覆盖</b>（System &amp; App Protection Override）指示器。<br>一个开关，后台什么都不留。</p>
 
 <p align="center"><a href="https://github.com/max1874/barely/releases/latest"><b>下载 macOS 版</b></a></p>
+
+<p align="center"><img src="docs/before-after-zh.png" alt="使用 Barely 前后的菜单栏：带蓝色图标和数字 3 的胶囊消失了，也没有别的图标补上来" width="760"></p>
 
 <p align="center">
   <picture>
@@ -22,6 +24,20 @@
 <img src="docs/indicator.png" alt="System &amp; App Protection Override 指示器：黑色胶囊，里面是蓝色图标和数字 2" width="58">
 
 在系统设置里关掉它的实时活动，macOS 会换上另一个菜单栏图标。Barely 隐藏这个胶囊，也不会让那个图标冒出来。
+
+## 为什么不用留在后台
+
+其他工具的做法是关掉胶囊的实时活动。macOS 会因此补上另一个图标，唤醒、解锁、登录以后还会再补，所以它们得一直开着，出现一次清一次。
+
+Barely 让实时活动开着，只告诉菜单栏别画它。系统没有东西要补，也就没有第二个图标要清。
+
+| | Barely | [Disbar](https://github.com/stuible/disbar) | [NoLive](https://github.com/syscl/NoLive) | [QuietAX](https://github.com/maxchang3/QuietAX) | [Protectionless](https://github.com/stephenrobles/Protectionless) |
+|---|---|---|---|---|---|
+| 常驻后台 | **否** | 是 | 是 | 是 | 是 |
+| 第二个图标 | **不会出现** | 出现后清掉 | 出现后清掉 | 出现后清掉 | 出现后清掉或盖住 |
+| 可以只留下某些 App 的胶囊 | 否 | **是** | **是** | **是** | 否 |
+
+依据 2026 年 12 月 29 日各项目的 README。如果你希望陌生 App 控制 Mac 时仍有提醒，请用 Disbar：Barely 对所有 App 一律隐藏。
 
 ## 安装
 
@@ -59,7 +75,7 @@
 
 菜单栏自己还有一份「不显示哪些实时活动」的名单：`~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist` 里的 `MenuBarDeniedLiveActivityBundleIDs`。Barely 把这个进程加进名单。实时活动本身还开着，系统就不会去补图标，也就不需要在后台一直盯着、反复隐藏。
 
-这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试，包括锁屏和屏幕睡眠。重启还没有测过；如果重启后指示器又出现了，请[提一个 issue](https://github.com/max1874/barely/issues)。
+这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试，包括锁屏和整夜睡眠。重启还没有测过；如果重启后指示器又出现了，请[提一个 issue](https://github.com/max1874/barely/issues)。
 
 ## 构建
 
@@ -68,6 +84,10 @@
 ```sh
 make app   # build/Barely.app
 ```
+
+## 帮忙让更多人看到
+
+如果 Barely 让你的菜单栏清静了，点个 star，下一个被它烦到的人会更容易找到这里。
 
 ## 许可证
 

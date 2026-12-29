@@ -4,9 +4,11 @@
 
 <h1 align="center">Barely</h1>
 
-<p align="center">Hide the <b>System &amp; App Protection Override</b> indicator in the macOS 27.3 menu bar.<br>One switch. Nothing keeps running.</p>
+<p align="center">Hide the blue <b>System &amp; App Protection Override</b> pill in the macOS 27.3 menu bar.<br>One switch. Nothing keeps running.</p>
 
 <p align="center"><a href="https://github.com/max1874/barely/releases/latest"><b>Download for macOS</b></a></p>
+
+<p align="center"><img src="docs/before-after.png" alt="The menu bar before and after Barely: the pill with a blue icon and the number 3 is gone, and nothing takes its place" width="760"></p>
 
 <p align="center">
   <picture>
@@ -22,6 +24,20 @@ Since macOS 27.3, a pill with a blue icon and a number stays in the menu bar whi
 <img src="docs/indicator.png" alt="The System &amp; App Protection Override indicator: a black pill with a blue icon and the number 2" width="58">
 
 Turning off its Live Activity in System Settings puts a second menu bar icon in its place. Barely hides the pill without that icon appearing.
+
+## Why nothing has to keep running
+
+Other apps hide the pill by turning its Live Activity off. macOS then puts a second icon in the menu bar, and adds it again after a wake, an unlock or a login, so those apps stay open to remove it each time.
+
+Barely leaves the Live Activity on and tells the menu bar not to draw it. macOS has nothing to replace, so there is no second icon to chase.
+
+| | Barely | [Disbar](https://github.com/stuible/disbar) | [NoLive](https://github.com/syscl/NoLive) | [QuietAX](https://github.com/maxchang3/QuietAX) | [Protectionless](https://github.com/stephenrobles/Protectionless) |
+|---|---|---|---|---|---|
+| Keeps running in the background | **No** | Yes | Yes | Yes | Yes |
+| The second icon | **Never added** | Removed when it appears | Removed when it appears | Removed when it appears | Removed or covered when it appears |
+| Can keep the pill for some apps | No | **Yes** | **Yes** | **Yes** | No |
+
+From each project's README, December 29, 2026. If you want a warning when an app you don't know takes control, use Disbar: Barely hides the pill for every app.
 
 ## Install
 
@@ -59,7 +75,7 @@ The pill is a Live Activity owned by a system agent, `com.apple.accessibility.AX
 
 The menu bar also keeps its own list of Live Activities it does not draw, `MenuBarDeniedLiveActivityBundleIDs` in `~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist`. Barely adds the agent to that list. The Live Activity stays on, so the agent has nothing to replace, and there is nothing to watch for or to hide again.
 
-The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1, including locking the Mac and letting its display sleep. Not yet tested across a restart; if the indicator comes back after one, please [open an issue](https://github.com/max1874/barely/issues).
+The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1, including locking the Mac and sleeping overnight. Not yet tested across a restart; if the indicator comes back after one, please [open an issue](https://github.com/max1874/barely/issues).
 
 ## Build
 
@@ -68,6 +84,10 @@ Requires Xcode 27.3.
 ```sh
 make app   # build/Barely.app
 ```
+
+## Spread the word
+
+If Barely cleaned up your menu bar, a star helps the next person find it.
 
 ## License
 
