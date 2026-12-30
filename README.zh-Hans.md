@@ -75,7 +75,7 @@ Barely 让实时活动开着，只告诉菜单栏别画它。系统没有东西�
 
 菜单栏自己还有一份「不显示哪些实时活动」的名单：`~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist` 里的 `MenuBarDeniedLiveActivityBundleIDs`。Barely 把这个进程加进名单。实时活动本身还开着，系统就不会去补图标，也就不需要在后台一直盯着、反复隐藏。
 
-这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试，包括锁屏和整夜睡眠。重启还没有测过；如果重启后指示器又出现了，请[提一个 issue](https://github.com/max1874/barely/issues)。
+这项设置没有 Apple 的公开文档，以后的 macOS 更新可能会改变它。已在 macOS 27.3.1 上测试，包括锁屏、整夜睡眠和重启。如果在你的 Mac 上指示器又出现了，请[提一个 issue](https://github.com/max1874/barely/issues)。
 
 ## 构建
 

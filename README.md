@@ -75,7 +75,7 @@ The pill is a Live Activity owned by a system agent, `com.apple.accessibility.AX
 
 The menu bar also keeps its own list of Live Activities it does not draw, `MenuBarDeniedLiveActivityBundleIDs` in `~/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar.plist`. Barely adds the agent to that list. The Live Activity stays on, so the agent has nothing to replace, and there is nothing to watch for or to hide again.
 
-The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1, including locking the Mac and sleeping overnight. Not yet tested across a restart; if the indicator comes back after one, please [open an issue](https://github.com/max1874/barely/issues).
+The setting is not documented by Apple and could change in a macOS update. Tested on macOS 27.3.1, including locking the Mac, sleeping overnight and restarting. If the indicator comes back on your Mac, please [open an issue](https://github.com/max1874/barely/issues).
 
 ## Build
 
